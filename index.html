@@ -206,6 +206,7 @@ fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .ref{background:#fff;border-radius:14px;padding:12px 18px;border-top:0}.refg{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;margin-top:10px;font-size:15px}.refg h4{margin:0 0 4px}.refg ul{margin:0;padding-left:18px}.calcsheet .ref{background:var(--soft)}
 .guard{text-align:center;font-size:14px;color:#3d534c;margin:16px 0 6px}.acts2{display:flex;gap:10px;flex-wrap:wrap}.strip{border:2px solid var(--amber)}
 @media(max-width:620px){.dh{display:none}.dr{grid-template-columns:1fr;gap:6px}.dr>span br{display:none}.dr>div:before{content:attr(data-h);display:block;font-size:13px;font-weight:700;color:var(--mute)}.refg{grid-template-columns:1fr}}
+.legal h4{font-size:17px;margin:18px 0 4px}.legal a{color:var(--green)}.foot p{margin:0 0 4px}.foot .sigbtn{min-height:0;padding:0;font-weight:600}
 </style>
 </head>
 <body>
@@ -2028,7 +2029,7 @@ setInterval(()=>{tick(.5);
   if(S&&S.screen==="shift"&&S.active!==null&&!S.paused&&!document.hidden&&S.step!=="outcome"){const p=cur();p.sec=p.sec||{};p.sec[S.step]=(p.sec[S.step]||0)+.5;SAVE.n=(SAVE.n||0)+1;if(SAVE.n%10===0)SAVE.put()} // time per step; saved every 5 seconds
 },500);
 /* An unfinished shift is saved in this browser once a patient has been opened */
-const VERSION="December 28, 2026 (4)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
+const VERSION="December 28, 2026 (5)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
 const SAVE={key:"pharmacist-on-duty-shift",
  put(){if(!S||S.screen!=="shift"||!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:SAVEV,s:S},(k,v)=>k==="c"&&v&&v.id&&v.rx?"@"+v.id:v))}catch(e){}},
  get(){try{let ok=true;const x=JSON.parse(localStorage.getItem(this.key),(k,v)=>{if(k==="c"&&typeof v==="string"&&v[0]==="@"){const c=ALL.find(c=>c.id===v.slice(1));if(!c)ok=false;return c}return v});return x&&x.v===SAVEV&&ok?x.s:null}catch(e){return null}},
@@ -2395,7 +2396,7 @@ function startHTML(){
   <div class="hcards">${homeCard("retail")}${homeCard("hospital")}</div>
   ${(m=>m.some(x=>x[1])?`<section class="teach"><div><h2>Practice missed cases</h2><p class="small mute">Up to 5 at a time. A case leaves this list when you solve it on the first try.</p></div><div class="acts2">${m.filter(x=>x[1]).map(x=>`<button class="btn ghost" data-a="again" data-v="${x[0]}">${x[0]==="retail"?"Retail":"Hospital"} (${x[1]})</button>`).join("")}</div></section>`:"")([["retail",missed("retail").length],["hospital",missed("hospital").length]])}
   <section class="teach"><h2>For instructors</h2><button class="btn ghost" data-a="teach" data-v="cases" aria-label="Open the instructor section">Open</button></section>
-  <p class="small foot">For education only. Patients are fictional. Not a substitute for clinical judgment or current references. <span class="ver">Version: ${VERSION}.</span></p></main>`;
+  <div class="small foot"><p><b>For education only, not for patient care.</b> Patients are fictional. Not affiliated with NABP. By playing, you agree to the <button class="sigbtn" data-a="legal">Disclaimer and Terms of Use</button>.</p><p>© 2026 ${LEGAL.company} All rights reserved. <span class="ver">Version: ${VERSION}.</span></p></div></main>`;
 }
 function deptsHTML(){
   return `<header class="bar"><div class="wrap"><b>Hospital shift</b><button data-a="home">Back</button></div></header><main class="wrap"><section class="sheet">
@@ -2426,6 +2427,35 @@ function reportHTML(){
   <h3 style="margin:20px 0 6px">What to work on next</h3>${leaks().length?`<ol class="leaks">${leaks().map(x=>`<li><b>${x[0]}</b><br><span class="small mute">Points lost with ${x[2].join(", ")}</span></li>`).join("")}</ol>`:"<p>Nothing this time. You did not lose points on any step.</p>"}<h3 style="margin:20px 0 6px">By NAPLEX content domain</h3><ul class="review">${nxRows()}</ul><p class="small mute">Safety score on the patients you saw. A few cases cannot predict an exam result.</p>
   <h3 style="margin:20px 0 6px">Your patients</h3>${S.pts.map(p=>`<details><summary>${p.c.name}: safety ${p.safety}${p.harm?" (harmed)":!p.right?" (not solved)":""}${p.tries?p.solvedLater?`, solved on try ${p.tries}`:`, ${p.tries} tries`:""}</summary>${debrief(p)}</details>`).join("")}
   <div class="row">${S.pts.some(p=>!p.right||p.harm||p.safety<70)?`<button class="btn" data-a="againnow">Practice the missed cases (${S.pts.filter(p=>!p.right||p.harm||p.safety<70).length})</button>`:""}${S.dept?`<button class="btn" data-a="depts">Choose another department</button>`:""}<button class="btn ${S.dept?"ghost":""}" data-a="home">Choose another shift</button></div></section></main>`;
+}
+/* ---- Disclaimer and Terms of Use: change LEGAL when the wording changes ---- */
+const LEGAL={updated:"December 28, 2026",company:"PharmDigit Technologies Inc.",mail:"support@pharmdigit.com"};
+function legalHTML(){
+  const mail=`<a href="mailto:${LEGAL.mail}">${LEGAL.mail}</a>`;
+  return `<header class="bar"><div class="wrap"><b>Disclaimer and Terms of Use</b><button data-a="home">Back</button></div></header><main class="wrap"><section class="sheet manual legal"><h2 tabindex="-1" style="font-size:30px">Disclaimer and Terms of Use</h2>
+  <p class="small mute">Last updated: ${LEGAL.updated}. ${LEGAL.company}</p>
+  <div class="noprint"><button class="btn ghost" data-a="printpage">Print or save as PDF</button></div>
+  <h3>Disclaimer</h3>
+  <div class="take"><b>This game is for education only. Never use it to treat a real patient.</b></div>
+  <ul style="margin-top:14px"><li><b>Not medical advice.</b> The game does not give medical advice, diagnosis or treatment. ${LEGAL.company} is not a healthcare provider. For a real health question, ask a pharmacist, physician or other qualified professional. In an emergency in the United States, call 911.</li>
+  <li><b>Practice simulation.</b> The patients, names, prescriptions, orders and outcomes are fictional. Any likeness to a real person is a coincidence. Outcomes are simplified for teaching.</li>
+  <li><b>Content can be wrong or out of date.</b> Doses, guidelines, drug labels, shortages and laws change. Check a current reference and your own state and workplace rules before you rely on anything here.</li>
+  <li><b>Practice numbers.</b> Prices, fees and insurance answers are made up. Calculations are for study, not for preparing or giving a medicine.</li>
+  <li><b>Independent study aid.</b> The game is not affiliated with or endorsed by the National Association of Boards of Pharmacy (NABP), any board of pharmacy, or any drug maker. NAPLEX is a trademark of NABP. The NAPLEX tags were chosen for this game.</li>
+  <li><b>No promise of results.</b> Scores and ranks in the game do not predict or guarantee an exam result, a grade, a license or a job.</li></ul>
+  <h3>Terms of Use</h3>
+  <p>These terms are between you and ${LEGAL.company} (“the Company”, “we”). By using this game, you agree to them. If you do not agree, please do not use it.</p>
+  <h4>1. Purpose</h4><p>The game is a learning tool for pharmacy students, pharmacists and instructors. It is not a medical device and is not meant for clinical decisions or patient care.</p>
+  <h4>2. Your responsibility</h4><p>You are responsible for how you use what you learn here, and for checking it with current references and qualified professionals. Do not enter real patient information anywhere in the game.</p>
+  <h4>3. Permission to use</h4><p>We give you a limited, non-exclusive, non-transferable right to use the game for non-commercial study and teaching. You may not sell it, copy or share the file, post its cases, answers or images elsewhere, change it, or make other products from it without our written permission.</p>
+  <h4>4. Ownership</h4><p>The game, including its cases, text, images, name and design, belongs to ${LEGAL.company} or is used with permission. Other names and trademarks belong to their owners.</p>
+  <h4>5. Your results and privacy</h4><p>Your scores, unfinished shift and settings are saved only in your own browser. The game does not send them to us. Clearing your browser data deletes them, and we cannot recover them. If you download your results, you decide who sees that file. The website that hosts the game has its own Privacy Policy.</p>
+  <h4>6. No warranty</h4><p>The game is provided “as is” and “as available”, without warranties of any kind, express or implied. This includes accuracy, reliability, merchantability and fitness for a particular purpose.</p>
+  <h4>7. Limit of liability</h4><p>To the fullest extent the law allows, ${LEGAL.company} is not liable for any direct, indirect, incidental, special, consequential or exemplary damages from using the game. This includes health outcomes, exam or course results, and lost data.</p>
+  <h4>8. Changes</h4><p>We may update the game or these terms. The date at the top shows the latest version. If you keep using the game after a change, you accept the new terms.</p>
+  <h4>9. Governing law</h4><p>These terms follow the laws of the State of Texas, United States, without regard to its conflict of law rules.</p>
+  <h4>10. Contact</h4><p>For questions, or to report a mistake in a case, write to ${mail}.</p>
+  <p class="small mute" style="margin-top:20px">© 2026 ${LEGAL.company} All rights reserved.</p></section></main>`;
 }
 /* ---- User manual: numbers come from CONFIG, so they stay correct ---- */
 const MANUAL=()=>{const w=CONFIG.points,o=CONFIG.overall,pc=x=>Math.round(x*100)+"%",hosp=Object.values(DEPTS).filter(d=>d.open);return [
@@ -2560,7 +2590,7 @@ function reviewHTML(){
 function render(focus){
   const scr=S?S.screen:"start";
   if(scr==="shift")SAVE.put();else if(scr==="report")SAVE.clear();
-  app.innerHTML={start:startHTML,shift:shiftHTML,report:reportHTML,review:reviewHTML,depts:deptsHTML,lobby:lobbyHTML,teach:teachHTML,manual:manualHTML,calconly:calcOnlyHTML}[scr]();
+  app.innerHTML={start:startHTML,shift:shiftHTML,report:reportHTML,review:reviewHTML,depts:deptsHTML,lobby:lobbyHTML,teach:teachHTML,manual:manualHTML,legal:legalHTML,calconly:calcOnlyHTML}[scr]();
   if(focus){const h=app.querySelector(".desk h2, h2");if(h)h.focus({preventScroll:true});
     const d=$(".desk");if(d&&innerWidth<861&&S.step!=="collect")(app.querySelector(".panel")||d).scrollIntoView({block:"start"});else scrollTo(0,0)}
 }
@@ -2586,7 +2616,7 @@ const ACT={
  calconly(v){const L=v==="hospital"?HOSPITAL_CASES:RETAIL_CASES;S={screen:"calconly",shift:v==="hospital"?v:"retail",timed:false,step:"calc",active:0,pts:shuffle(L.filter(c=>CALC[c.id])).map(c=>({c,calc:newCalc(c.id)}))};render(true)},
  calcnext(){S.active++;render(true)},calcend(){if(!calcSum()){S=null}else{S.pts=S.pts.filter(p=>p.calc.first);S.active=S.pts.length}render(true)},
  calccheck(){calcCheck(false)},calcshow(){calcCheck(true)},
- manual(){S={screen:"manual"};render(true)},printpage(){window.print()},jump(v){const h=$("#man"+v);h.scrollIntoView();h.focus({preventScroll:true})},
+ manual(){S={screen:"manual"};render(true)},legal(){S={screen:"legal"};render(true)},printpage(){window.print()},jump(v){const h=$("#man"+v);h.scrollIntoView();h.focus({preventScroll:true})},
  start(v){const [k,d]=v.split("|"),l=$("#levelsel");if(l)LEVEL=l.value;startShift(k,CLOCK,d,k==="retail"?LEVEL:"")},
  hosp(){const d=$("#deptsel").value;d?ACT.lobby(d):ACT.depts()},
  teach(v){T.wipe=false;T.tab=v;S={screen:"teach"};render(true)},
